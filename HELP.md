@@ -25,6 +25,8 @@ No external server is used: Zoho CRM talks directly to kwtSMS.
 
 ## 1. Install
 
+kwtSMS for Zoho CRM is in review for the Zoho Marketplace and cannot be installed yet. [Contact kwtSMS support](https://www.kwtsms.com/support.html) to be told when it is listed. When it is listed:
+
 1. Install **kwtSMS for Zoho CRM** from the Zoho Marketplace.
 2. Choose the users or profiles that may use it.
 3. Open the new **kwtSMS** tab in Zoho CRM.

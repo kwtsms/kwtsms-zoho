@@ -38,7 +38,11 @@ A lightweight SMS gateway connector that integrates [kwtSMS](https://www.kwtsms.
 
 ## Installation
 
-1. Install from the [Zoho Marketplace](https://marketplace.zoho.com/app/crm/kwtsms-for-zoho-crm)
+The extension is in review for the Zoho Marketplace and cannot be installed yet. [Contact kwtSMS support](https://www.kwtsms.com/support.html) to be told when it is listed.
+
+When it is listed:
+
+1. Install it from the Zoho Marketplace
 2. Open the **kwtSMS** tab in Zoho CRM
 3. Enter your kwtSMS API credentials and click **Login**
 4. Select your sender ID and default country
