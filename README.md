@@ -34,7 +34,7 @@ A lightweight SMS gateway connector that integrates [kwtSMS](https://www.kwtsms.
 ## Requirements
 
 - Zoho CRM **Professional** edition or above
-- A [kwtSMS](https://www.kwtsms.com) account with API access ([sign up free](https://www.kwtsms.com/signup))
+- A [kwtSMS](https://www.kwtsms.com) account with API access ([sign up free](https://www.kwtsms.com/cportal/signup/?utm_source=zoho&utm_medium=readme&utm_campaign=integrations))
 
 ## Installation
 

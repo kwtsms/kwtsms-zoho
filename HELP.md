@@ -19,7 +19,7 @@ No external server is used: Zoho CRM talks directly to kwtSMS.
 ## Requirements
 
 - Zoho CRM **Professional** edition or above (extensions, widgets and custom functions).
-- A kwtSMS account with API access. [Create a free account](https://www.kwtsms.com/signup/).
+- A kwtSMS account with API access. [Create a free account](https://www.kwtsms.com/cportal/signup/?utm_source=zoho&utm_medium=readme&utm_campaign=integrations).
 - Your kwtSMS **API username and API password**. These are not your website login. Find them in your kwtSMS account under API.
 - At least one Sender ID on your kwtSMS account.
 
