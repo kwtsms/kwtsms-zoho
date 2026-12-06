@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbeddedAppSDK.min.js"></script>
+    <!-- 2026-12-06 09:10 +03: SDK 1.4 (has getUserPreference for the theme; the old 1.2 URL used the spelling ZohoEmbeddedAppSDK which returns 403, the real file is ZohoEmbededAppSDK). Task #2225 -->
+    <script src="https://live.zwidgets.com/js-sdk/1.4/ZohoEmbededAppSDK.min.js"></script>
+    <script src="js/theme.js"></script>
 </head>
 <body>
     <div class="kwt-container">
@@ -59,7 +61,7 @@
             </div>
             <div id="logged-in-bar" class="hidden" style="display:none">
                 <div class="flex items-center justify-between">
-                    <span class="text-sm" style="color:#155724">
+                    <span class="text-sm" style="color:var(--kwt-ok-text)"><!-- 2026-12-06 09:10 +03: token, was #155724, #2225 -->
                         <strong data-i18n="status_gateway">Gateway</strong>: <span data-i18n="setup_success">Connected successfully</span>
                     </span>
                     <div class="flex gap-8">

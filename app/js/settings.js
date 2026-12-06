@@ -67,7 +67,7 @@
                 });
             });
         });
-        ZOHO.embeddedApp.init();
+        ZOHO.embeddedApp.init().then(function() { KwtTheme.refresh(); }); // 2026-12-06 09:10 +03: follow the Zoho Day/Night theme, #2225
     } else {
         KwtI18n.init(null, function() {
             KwtI18n.translatePage();

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Send SMS</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbeddedAppSDK.min.js"></script>
+    <!-- 2026-12-06 09:10 +03: SDK 1.4 (has getUserPreference for the theme; the old 1.2 URL used the spelling ZohoEmbeddedAppSDK which returns 403, the real file is ZohoEmbededAppSDK). Task #2225 -->
+    <script src="https://live.zwidgets.com/js-sdk/1.4/ZohoEmbededAppSDK.min.js"></script>
+    <script src="js/theme.js"></script>
     <style>
         /* Popup-specific layout overrides only */
         body { margin: 0; padding: 0; overflow-y: auto; }
@@ -14,7 +16,7 @@
         .kwt-header img { height: 24px; width: auto; }
         .kwt-header h2 { margin: 0; font-size: 1.15rem; }
         .kwt-banners { margin-bottom: 12px; }
-        .kwt-normalized-preview { font-size: 0.8rem; color: #888; margin-top: 4px; min-height: 16px; }
+        .kwt-normalized-preview { font-size: 0.8rem; color: var(--kwt-muted); margin-top: 4px; min-height: 16px; } /* 2026-12-06 09:10 +03: token, was #888, #2225 */
         .kwt-btn-primary.kwt-btn-fullwidth { width: 100%; }
     </style>
 </head>

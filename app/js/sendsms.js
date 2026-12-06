@@ -30,6 +30,7 @@
             });
 
             ZOHO.embeddedApp.init().then(function() {
+                KwtTheme.refresh(); // 2026-12-06 09:10 +03: follow the Zoho Day/Night theme, #2225
                 return ZOHO.CRM.CONFIG.getCurrentUser();
             }).then(function(response) {
                 var user = response && response.users ? response.users[0] : {};
@@ -307,11 +308,11 @@
             var error = validatePhone(normalized);
             if (error) {
                 els.normalizedPreview.textContent = error;
-                els.normalizedPreview.style.color = '#FF3B30';
+                els.normalizedPreview.style.color = 'var(--kwt-danger)'; // 2026-12-06 09:10 +03: token, was #FF3B30, #2225
             } else {
                 els.normalizedPreview.textContent =
                     KwtI18n.t('send_normalized', {number: normalized});
-                els.normalizedPreview.style.color = '#888';
+                els.normalizedPreview.style.color = 'var(--kwt-muted)'; // 2026-12-06 09:10 +03: token, was #888, #2225
             }
         } else {
             els.normalizedPreview.textContent = '';
