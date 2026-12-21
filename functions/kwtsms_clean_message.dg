@@ -1,3 +1,4 @@
+// ported to the Sigma extension; namespaced variables, no removeFirstOccurrence, no \x{} regex (Sigma Deluge rejects them).
 // Function: kwtsms_clean_message
 // Arguments: message (string)
 // Returns: cleaned message string
@@ -29,37 +30,37 @@ cleaned = cleaned.replaceAll("&nbsp;", " ");
 // Variation selectors U+FE00..U+FE0F
 // Note: Deluge regex support for high Unicode is limited.
 // We remove known problematic patterns.
-cleaned = cleaned.replaceAll("[\\x{1F600}-\\x{1F64F}]", "");
-cleaned = cleaned.replaceAll("[\\x{1F300}-\\x{1F5FF}]", "");
-cleaned = cleaned.replaceAll("[\\x{1F680}-\\x{1F6FF}]", "");
-cleaned = cleaned.replaceAll("[\\x{1F900}-\\x{1F9FF}]", "");
-cleaned = cleaned.replaceAll("[\\x{1FA00}-\\x{1FAFF}]", "");
-cleaned = cleaned.replaceAll("[\\x{2702}-\\x{27B0}]", "");
-cleaned = cleaned.replaceAll("[\\x{FE00}-\\x{FE0F}]", "");
-cleaned = cleaned.replaceAll("[\\x{2600}-\\x{26FF}]", "");
-cleaned = cleaned.replaceAll("[\\x{2300}-\\x{23FF}]", "");
+cleaned = cleaned.replaceAll("[😀-🙏]", "");
+cleaned = cleaned.replaceAll("[🌀-🗿]", "");
+cleaned = cleaned.replaceAll("[🚀-🛿]", "");
+cleaned = cleaned.replaceAll("[🤀-🧿]", "");
+cleaned = cleaned.replaceAll("[🨀-🫿]", "");
+cleaned = cleaned.replaceAll("[\\u2702-\\u27B0]", "");
+cleaned = cleaned.replaceAll("[\\uFE00-\\uFE0F]", "");
+cleaned = cleaned.replaceAll("[\\u2600-\\u26FF]", "");
+cleaned = cleaned.replaceAll("[\\u2300-\\u23FF]", "");
 
 // Step 4: Strip hidden control characters
 // Zero-width space U+200B
-cleaned = cleaned.replaceAll("\\x{200B}", "");
+cleaned = cleaned.replaceAll("\\u200B", "");
 // BOM U+FEFF
-cleaned = cleaned.replaceAll("\\x{FEFF}", "");
+cleaned = cleaned.replaceAll("\\uFEFF", "");
 // Soft hyphen U+00AD
-cleaned = cleaned.replaceAll("\\x{00AD}", "");
+cleaned = cleaned.replaceAll("\\u00AD", "");
 // Zero-width non-joiner U+200C
-cleaned = cleaned.replaceAll("\\x{200C}", "");
+cleaned = cleaned.replaceAll("\\u200C", "");
 // Zero-width joiner U+200D
-cleaned = cleaned.replaceAll("\\x{200D}", "");
+cleaned = cleaned.replaceAll("\\u200D", "");
 // Left-to-right mark U+200E
-cleaned = cleaned.replaceAll("\\x{200E}", "");
+cleaned = cleaned.replaceAll("\\u200E", "");
 // Right-to-left mark U+200F
-cleaned = cleaned.replaceAll("\\x{200F}", "");
+cleaned = cleaned.replaceAll("\\u200F", "");
 // Left-to-right embedding U+202A
-cleaned = cleaned.replaceAll("\\x{202A}", "");
+cleaned = cleaned.replaceAll("\\u202A", "");
 // Right-to-left embedding U+202B
-cleaned = cleaned.replaceAll("\\x{202B}", "");
+cleaned = cleaned.replaceAll("\\u202B", "");
 // Pop directional formatting U+202C
-cleaned = cleaned.replaceAll("\\x{202C}", "");
+cleaned = cleaned.replaceAll("\\u202C", "");
 
 // Step 5: Convert Arabic-Indic digits to Latin
 cleaned = cleaned.replaceAll("٠", "0");

@@ -1,3 +1,4 @@
+// ported to the Sigma extension; namespaced variables, no removeFirstOccurrence, no \x{} regex (Sigma Deluge rejects them).
 // Function: kwtsms_normalize
 // Arguments: mobile (string), default_country (string)
 // Returns: normalized phone number string (digits only, international format)
@@ -36,12 +37,12 @@ normalized = normalized.replaceAll("[^0-9]", "");
 // Step 3: Strip leading "00" (international dialing prefix)
 if(normalized.startsWith("00"))
 {
-	normalized = normalized.removeFirstOccurrence("00");
+	normalized = normalized.subString(2);
 }
 // Step 4: Strip single leading "0" (local format like 0575948372)
 else if(normalized.startsWith("0"))
 {
-	normalized = normalized.removeFirstOccurrence("0");
+	normalized = normalized.subString(1);
 }
 
 // Step 5: If too short to be international, prepend default country
@@ -52,7 +53,7 @@ if(normalized.length() < 8)
 
 // Step 6: Check if number starts with any known coverage prefix
 // Load coverage from org variable
-coverage_raw = zoho.crm.getOrgVariable("kwtsms_coverage_json");
+coverage_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_coverage_json");
 has_coverage_match = false;
 if(coverage_raw != null && coverage_raw != "" && coverage_raw != "null")
 {

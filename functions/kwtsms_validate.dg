@@ -1,3 +1,12 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
+mobile = kwt_args.get("mobile");
 // Function: kwtsms_validate
 // Arguments: mobile (string) - comma-separated phone numbers
 // Returns: result map with OK/ER/NR arrays from the kwtSMS validate API
@@ -10,12 +19,12 @@ result = Map();
 try
 {
 	// Step 1: Read default country and coverage for normalization
-	default_country = zoho.crm.getOrgVariable("kwtsms_default_country");
+	default_country = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_default_country");
 	if(default_country == null || default_country == "" || default_country == "null")
 	{
 		default_country = "965";
 	}
-	coverage_raw = zoho.crm.getOrgVariable("kwtsms_coverage_json");
+	coverage_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_coverage_json");
 	coverage_list = List();
 	if(coverage_raw != null && coverage_raw != "" && coverage_raw != "null")
 	{
@@ -65,11 +74,11 @@ try
 		// Strip leading "00"
 		if(num.startsWith("00"))
 		{
-			num = num.removeFirstOccurrence("00");
+			num = num.subString(2);
 		}
 		else if(num.startsWith("0"))
 		{
-			num = num.removeFirstOccurrence("0");
+			num = num.subString(1);
 		}
 		// If too short, prepend default country
 		if(num.length() < 8)
@@ -97,18 +106,18 @@ try
 	{
 		result.put("status", "ERROR");
 		result.put("error", "No valid phone numbers provided");
-		return result;
+		return result.toString();
 	}
 	// Log masked count
 	info "kwtsms_validate: validating " + normalized_list.size() + " numbers";
 	// Step 3: Read credentials
-	api_username = zoho.crm.getOrgVariable("kwtsms_username");
-	api_password = zoho.crm.getOrgVariable("kwtsms_password");
+	api_username = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_username");
+	api_password = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_password");
 	if(api_username == null || api_username == "" || api_password == null || api_password == "")
 	{
 		result.put("status", "ERROR");
 		result.put("error", "No credentials configured. Please login first.");
-		return result;
+		return result.toString();
 	}
 	// Step 4: Build validate request
 	// Join normalized numbers as comma-separated string
@@ -142,7 +151,7 @@ try
 		info "kwtsms_validate: API error: " + validate_data.get("error");
 		result.put("status", "ERROR");
 		result.put("error", validate_data.get("error"));
-		return result;
+		return result.toString();
 	}
 	// Step 5: Return the mobile map with OK, ER, NR arrays
 	result.put("status", "OK");
@@ -165,4 +174,4 @@ catch(e)
 	result.put("error", "Validation failed: " + e.toString());
 }
 
-return result;
+return result.toString();

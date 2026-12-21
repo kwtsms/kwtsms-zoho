@@ -401,7 +401,8 @@
             return callFunctionLocal(name, args);
         }
         return new Promise(function(resolve, reject) {
-            ZOHO.CRM.FUNCTIONS.execute(name, {
+            // Sigma needs the namespace prefix on function names
+            ZOHO.CRM.FUNCTIONS.execute('kwtsmsforzohocrm__' + name, {
                 arguments: JSON.stringify(args)
             }).then(function(response) {
                 try {

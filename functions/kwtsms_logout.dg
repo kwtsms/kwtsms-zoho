@@ -1,3 +1,11 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
 // =========================================================
 // kwtsms_logout
 // Clears stored credentials and resets configuration.
@@ -9,24 +17,54 @@ result = Map();
 try
 {
 	// Clear credentials
-	zoho.crm.setOrgVariable("kwtsms_username", "");
-	zoho.crm.setOrgVariable("kwtsms_password", "");
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_username");
+	kwt_set.put("value", "");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_password");
+	kwt_set.put("value", "");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
 
 	// Reset flags
 	flags = Map();
 	flags.put("enabled", false);
 	flags.put("test_mode", true);
 	flags.put("debug", false);
-	zoho.crm.setOrgVariable("kwtsms_flags", flags.toString());
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_flags");
+	kwt_set.put("value", flags.toString());
+	zoho.crm.invokeConnector("crm.set", kwt_set);
 
 	// Clear cached data
-	zoho.crm.setOrgVariable("kwtsms_sender_id", "");
-	zoho.crm.setOrgVariable("kwtsms_default_country", "965");
-	zoho.crm.setOrgVariable("kwtsms_balance", "0");
-	zoho.crm.setOrgVariable("kwtsms_senderids_json", "[]");
-	zoho.crm.setOrgVariable("kwtsms_coverage_json", "[]");
-	zoho.crm.setOrgVariable("kwtsms_last_sync", "");
-	zoho.crm.setOrgVariable("kwtsms_configured", "false");
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_sender_id");
+	kwt_set.put("value", "");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_default_country");
+	kwt_set.put("value", "965");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_balance");
+	kwt_set.put("value", "0");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_senderids_json");
+	kwt_set.put("value", "[]");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_coverage_json");
+	kwt_set.put("value", "[]");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_last_sync");
+	kwt_set.put("value", "");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_configured");
+	kwt_set.put("value", "false");
+	zoho.crm.invokeConnector("crm.set", kwt_set);
 
 	info "kwtsms_logout: credentials cleared, configuration reset";
 	result.put("status", "OK");
@@ -38,4 +76,4 @@ catch(e)
 	result.put("error", "Failed to logout");
 }
 
-return result;
+return result.toString();

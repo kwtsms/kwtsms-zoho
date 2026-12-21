@@ -1,3 +1,11 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
 // Function: kwtsms_sync
 // Arguments: none
 // Returns: result map {"status": "OK"}, {"status": "SKIPPED"}, or {"status": "ERROR", "error": "..."}
@@ -10,7 +18,7 @@ result = Map();
 try
 {
 	// Step 1: Read flags and check enabled status
-	flags_raw = zoho.crm.getOrgVariable("kwtsms_flags");
+	flags_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_flags");
 	enabled = false;
 	if(flags_raw != null && flags_raw != "" && flags_raw != "null")
 	{
@@ -28,7 +36,7 @@ try
 		}
 	}
 	// Check configured status
-	configured_raw = zoho.crm.getOrgVariable("kwtsms_configured");
+	configured_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_configured");
 	configured = false;
 	if(configured_raw == "true")
 	{
@@ -40,17 +48,17 @@ try
 		info "kwtsms_sync: skipped (enabled=" + enabled + ", configured=" + configured + ")";
 		result.put("status", "SKIPPED");
 		result.put("reason", "Extension is not enabled or not configured");
-		return result;
+		return result.toString();
 	}
 	// Step 3: Read credentials
-	api_username = zoho.crm.getOrgVariable("kwtsms_username");
-	api_password = zoho.crm.getOrgVariable("kwtsms_password");
+	api_username = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_username");
+	api_password = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_password");
 	if(api_username == null || api_username == "" || api_password == null || api_password == "")
 	{
 		info "kwtsms_sync: no credentials found";
 		result.put("status", "ERROR");
 		result.put("error", "No credentials configured");
-		return result;
+		return result.toString();
 	}
 	// Step 4: Call /balance/
 	auth_payload = Map();
@@ -72,11 +80,14 @@ try
 		info "kwtsms_sync: balance API error: " + balance_data.get("error");
 		result.put("status", "ERROR");
 		result.put("error", "API error: " + balance_data.get("error"));
-		return result;
+		return result.toString();
 	}
-	if(balance_data.containKey("balance"))
+	if(balance_data.containKey("available"))
 	{
-		zoho.crm.setOrgVariable("kwtsms_balance", balance_data.get("balance").toString());
+		kwt_set = Map();
+		kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_balance");
+		kwt_set.put("value", balance_data.get("available").toString());
+		zoho.crm.invokeConnector("crm.set", kwt_set);
 		info "kwtsms_sync: balance updated";
 	}
 	// Step 5: Call /senderid/
@@ -92,7 +103,10 @@ try
 		senderid_data = senderid_response.toMap();
 		if(senderid_data.containKey("senderid"))
 		{
-			zoho.crm.setOrgVariable("kwtsms_senderids_json", senderid_data.get("senderid").toString());
+			kwt_set = Map();
+			kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_senderids_json");
+			kwt_set.put("value", senderid_data.get("senderid").toString());
+			zoho.crm.invokeConnector("crm.set", kwt_set);
 			info "kwtsms_sync: sender IDs updated";
 		}
 	}
@@ -113,7 +127,10 @@ try
 		coverage_data = coverage_response.toMap();
 		if(coverage_data.containKey("prefixes"))
 		{
-			zoho.crm.setOrgVariable("kwtsms_coverage_json", coverage_data.get("prefixes").toString());
+			kwt_set = Map();
+			kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_coverage_json");
+			kwt_set.put("value", coverage_data.get("prefixes").toString());
+			zoho.crm.invokeConnector("crm.set", kwt_set);
 			info "kwtsms_sync: coverage data updated";
 		}
 	}
@@ -123,7 +140,10 @@ try
 	}
 	// Step 7: Update last sync timestamp (UTC ISO format)
 	now_utc = zoho.currenttime.toString("yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC");
-	zoho.crm.setOrgVariable("kwtsms_last_sync", now_utc);
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_last_sync");
+	kwt_set.put("value", now_utc);
+	zoho.crm.invokeConnector("crm.set", kwt_set);
 	result.put("status", "OK");
 	info "kwtsms_sync: sync completed successfully";
 }
@@ -134,4 +154,4 @@ catch(e)
 	result.put("error", "Sync failed: " + e.toString());
 }
 
-return result;
+return result.toString();

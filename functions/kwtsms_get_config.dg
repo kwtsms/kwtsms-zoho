@@ -1,3 +1,11 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
 // Function: kwtsms_get_config
 // Arguments: none
 // Returns: JSON map with non-sensitive configuration
@@ -10,7 +18,7 @@ result = Map();
 try
 {
 	// Read flags
-	flags_raw = zoho.crm.getOrgVariable("kwtsms_flags");
+	flags_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_flags");
 	enabled = false;
 	test_mode = true;
 	debug_mode = false;
@@ -38,26 +46,26 @@ try
 		}
 	}
 	// Read configured status
-	configured_raw = zoho.crm.getOrgVariable("kwtsms_configured");
+	configured_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_configured");
 	configured = false;
 	if(configured_raw == "true")
 	{
 		configured = true;
 	}
 	// Read sender ID
-	sender_id = zoho.crm.getOrgVariable("kwtsms_sender_id");
+	sender_id = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_sender_id");
 	if(sender_id == null || sender_id == "null")
 	{
 		sender_id = "";
 	}
 	// Read default country
-	default_country = zoho.crm.getOrgVariable("kwtsms_default_country");
+	default_country = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_default_country");
 	if(default_country == null || default_country == "" || default_country == "null")
 	{
 		default_country = "965";
 	}
 	// Read balance
-	balance_raw = zoho.crm.getOrgVariable("kwtsms_balance");
+	balance_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_balance");
 	balance = 0;
 	if(balance_raw != null && balance_raw != "" && balance_raw != "null")
 	{
@@ -72,7 +80,7 @@ try
 	}
 	// Read sender IDs list
 	senderids = List();
-	senderids_raw = zoho.crm.getOrgVariable("kwtsms_senderids_json");
+	senderids_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_senderids_json");
 	if(senderids_raw != null && senderids_raw != "" && senderids_raw != "null")
 	{
 		try
@@ -86,7 +94,7 @@ try
 	}
 	// Read coverage list
 	coverage = List();
-	coverage_raw = zoho.crm.getOrgVariable("kwtsms_coverage_json");
+	coverage_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_coverage_json");
 	if(coverage_raw != null && coverage_raw != "" && coverage_raw != "null")
 	{
 		try
@@ -99,7 +107,7 @@ try
 		}
 	}
 	// Read last sync timestamp
-	last_sync = zoho.crm.getOrgVariable("kwtsms_last_sync");
+	last_sync = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_last_sync");
 	if(last_sync == null || last_sync == "null")
 	{
 		last_sync = "";
@@ -125,4 +133,4 @@ catch(e)
 	result.put("error", "Failed to load configuration");
 }
 
-return result;
+return result.toString();

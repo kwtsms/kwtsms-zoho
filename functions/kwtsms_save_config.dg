@@ -1,3 +1,12 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
+settings = kwt_p.get("arguments").toString();
 // Function: kwtsms_save_config
 // Arguments: settings (string - JSON)
 // Returns: result map {"status": "OK"} or {"status": "ERROR", "error": "..."}
@@ -17,10 +26,10 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "Cannot update credentials through save_config. Use login instead.");
 		info "kwtsms_save_config: rejected attempt to update credentials";
-		return result;
+		return result.toString();
 	}
 	// Read current flags to merge updates
-	flags_raw = zoho.crm.getOrgVariable("kwtsms_flags");
+	flags_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_flags");
 	current_flags = Map();
 	current_flags.put("enabled", false);
 	current_flags.put("test_mode", true);
@@ -56,14 +65,20 @@ try
 	// Save updated flags
 	if(flags_changed)
 	{
-		zoho.crm.setOrgVariable("kwtsms_flags", current_flags.toString());
+		kwt_set = Map();
+		kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_flags");
+		kwt_set.put("value", current_flags.toString());
+		zoho.crm.invokeConnector("crm.set", kwt_set);
 		info "kwtsms_save_config: flags updated";
 	}
 	// Update sender_id if provided
 	if(settings_map.containKey("sender_id"))
 	{
 		sender_id = settings_map.get("sender_id").toString().trim();
-		zoho.crm.setOrgVariable("kwtsms_sender_id", sender_id);
+		kwt_set = Map();
+		kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_sender_id");
+		kwt_set.put("value", sender_id);
+		zoho.crm.invokeConnector("crm.set", kwt_set);
 		info "kwtsms_save_config: sender_id updated";
 	}
 	// Update default_country if provided
@@ -74,14 +89,17 @@ try
 		dc_clean = default_country.replaceAll("[^0-9]", "");
 		if(dc_clean.length() > 0)
 		{
-			zoho.crm.setOrgVariable("kwtsms_default_country", dc_clean);
+			kwt_set = Map();
+			kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_default_country");
+			kwt_set.put("value", dc_clean);
+			zoho.crm.invokeConnector("crm.set", kwt_set);
 			info "kwtsms_save_config: default_country updated to " + dc_clean;
 		}
 		else
 		{
 			result.put("status", "ERROR");
 			result.put("error", "Invalid default_country: must contain digits");
-			return result;
+			return result.toString();
 		}
 	}
 	result.put("status", "OK");
@@ -94,4 +112,4 @@ catch(e)
 	result.put("error", "Failed to save configuration");
 }
 
-return result;
+return result.toString();

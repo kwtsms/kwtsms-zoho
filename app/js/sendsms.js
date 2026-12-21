@@ -69,7 +69,8 @@
             updateSendButtonState();
             return;
         }
-        ZOHO.CRM.FUNCTIONS.execute('kwtsms_get_config', {})
+        // Sigma needs the namespace prefix on function names
+        ZOHO.CRM.FUNCTIONS.execute('kwtsmsforzohocrm__kwtsms_get_config', {})
             .then(function(response) {
                 var output = response && response.details ? response.details.output : null;
                 if (typeof output === 'string') {
@@ -423,7 +424,8 @@
                 return { local: true, data: output };
             });
         } else {
-            sendPromise = ZOHO.CRM.FUNCTIONS.execute('kwtsms_send', {
+            // Sigma namespace prefix
+            sendPromise = ZOHO.CRM.FUNCTIONS.execute('kwtsmsforzohocrm__kwtsms_send', {
                 arguments: JSON.stringify({
                     mobile: recipient,
                     message: message,

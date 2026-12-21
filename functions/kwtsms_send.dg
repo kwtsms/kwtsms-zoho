@@ -1,3 +1,14 @@
+// ported to the Sigma extension; REST function (Invoke as REST API = Yes) reads crmAPIRequest params.arguments and returns result.toString(); org variables use the kwtsmsforzohocrm__ prefix; setOrgVariable replaced by invokeConnector crm.set; subString for removeFirstOccurrence; \uHHHH or literal-character regex; balance read from available.
+// REST function (Sigma): arguments arrive as crmAPIRequest params.arguments (JSON string)
+kwt_args = Map();
+kwt_p = crmAPIRequest.get("params");
+if(kwt_p != null && kwt_p.get("arguments") != null)
+{
+	kwt_args = kwt_p.get("arguments").toString().toMap();
+}
+mobile = kwt_args.get("mobile");
+message = kwt_args.get("message");
+sender_id = kwt_args.get("sender_id");
 // Function: kwtsms_send
 // Arguments: mobile (string - comma-separated), message (string), sender_id (string)
 // Returns: result map with status, msg_id, numbers count, and balance
@@ -12,7 +23,7 @@ try
 	// =========================================================
 	// Step 1: Read flags and check enabled/configured
 	// =========================================================
-	flags_raw = zoho.crm.getOrgVariable("kwtsms_flags");
+	flags_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_flags");
 	enabled = false;
 	test_mode = true;
 	debug_mode = false;
@@ -44,25 +55,25 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "SMS sending is not enabled. Enable it in settings.");
 		info "kwtsms_send: aborted, not enabled";
-		return result;
+		return result.toString();
 	}
-	configured_raw = zoho.crm.getOrgVariable("kwtsms_configured");
+	configured_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_configured");
 	if(configured_raw != "true")
 	{
 		result.put("status", "ERROR");
 		result.put("error", "Extension is not configured. Please login first.");
 		info "kwtsms_send: aborted, not configured";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 2: Read config org variables
 	// =========================================================
-	default_country = zoho.crm.getOrgVariable("kwtsms_default_country");
+	default_country = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_default_country");
 	if(default_country == null || default_country == "" || default_country == "null")
 	{
 		default_country = "965";
 	}
-	coverage_raw = zoho.crm.getOrgVariable("kwtsms_coverage_json");
+	coverage_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_coverage_json");
 	coverage_list = List();
 	if(coverage_raw != null && coverage_raw != "" && coverage_raw != "null")
 	{
@@ -75,7 +86,7 @@ try
 			info "kwtsms_send: failed to parse coverage JSON";
 		}
 	}
-	balance_raw = zoho.crm.getOrgVariable("kwtsms_balance");
+	balance_raw = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_balance");
 	current_balance = 0;
 	if(balance_raw != null && balance_raw != "" && balance_raw != "null")
 	{
@@ -127,11 +138,11 @@ try
 		// Strip leading "00"
 		if(num.startsWith("00"))
 		{
-			num = num.removeFirstOccurrence("00");
+			num = num.subString(2);
 		}
 		else if(num.startsWith("0"))
 		{
-			num = num.removeFirstOccurrence("0");
+			num = num.subString(1);
 		}
 		// If too short, prepend default country
 		if(num.length() < 8)
@@ -173,7 +184,7 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "No valid phone numbers provided");
 		info "kwtsms_send: aborted, no valid numbers";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 5: Filter by coverage
@@ -215,7 +226,7 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "No numbers have coverage. " + uncovered_count + " numbers filtered out.");
 		info "kwtsms_send: aborted, no coverage for any number";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 6: Clean message (inline)
@@ -231,26 +242,26 @@ try
 	cleaned = cleaned.replaceAll("&#39;", "'");
 	cleaned = cleaned.replaceAll("&nbsp;", " ");
 	// Strip emoji ranges
-	cleaned = cleaned.replaceAll("[\\x{1F600}-\\x{1F64F}]", "");
-	cleaned = cleaned.replaceAll("[\\x{1F300}-\\x{1F5FF}]", "");
-	cleaned = cleaned.replaceAll("[\\x{1F680}-\\x{1F6FF}]", "");
-	cleaned = cleaned.replaceAll("[\\x{1F900}-\\x{1F9FF}]", "");
-	cleaned = cleaned.replaceAll("[\\x{1FA00}-\\x{1FAFF}]", "");
-	cleaned = cleaned.replaceAll("[\\x{2702}-\\x{27B0}]", "");
-	cleaned = cleaned.replaceAll("[\\x{FE00}-\\x{FE0F}]", "");
-	cleaned = cleaned.replaceAll("[\\x{2600}-\\x{26FF}]", "");
-	cleaned = cleaned.replaceAll("[\\x{2300}-\\x{23FF}]", "");
+	cleaned = cleaned.replaceAll("[😀-🙏]", "");
+	cleaned = cleaned.replaceAll("[🌀-🗿]", "");
+	cleaned = cleaned.replaceAll("[🚀-🛿]", "");
+	cleaned = cleaned.replaceAll("[🤀-🧿]", "");
+	cleaned = cleaned.replaceAll("[🨀-🫿]", "");
+	cleaned = cleaned.replaceAll("[\\u2702-\\u27B0]", "");
+	cleaned = cleaned.replaceAll("[\\uFE00-\\uFE0F]", "");
+	cleaned = cleaned.replaceAll("[\\u2600-\\u26FF]", "");
+	cleaned = cleaned.replaceAll("[\\u2300-\\u23FF]", "");
 	// Strip hidden control characters
-	cleaned = cleaned.replaceAll("\\x{200B}", "");
-	cleaned = cleaned.replaceAll("\\x{FEFF}", "");
-	cleaned = cleaned.replaceAll("\\x{00AD}", "");
-	cleaned = cleaned.replaceAll("\\x{200C}", "");
-	cleaned = cleaned.replaceAll("\\x{200D}", "");
-	cleaned = cleaned.replaceAll("\\x{200E}", "");
-	cleaned = cleaned.replaceAll("\\x{200F}", "");
-	cleaned = cleaned.replaceAll("\\x{202A}", "");
-	cleaned = cleaned.replaceAll("\\x{202B}", "");
-	cleaned = cleaned.replaceAll("\\x{202C}", "");
+	cleaned = cleaned.replaceAll("\\u200B", "");
+	cleaned = cleaned.replaceAll("\\uFEFF", "");
+	cleaned = cleaned.replaceAll("\\u00AD", "");
+	cleaned = cleaned.replaceAll("\\u200C", "");
+	cleaned = cleaned.replaceAll("\\u200D", "");
+	cleaned = cleaned.replaceAll("\\u200E", "");
+	cleaned = cleaned.replaceAll("\\u200F", "");
+	cleaned = cleaned.replaceAll("\\u202A", "");
+	cleaned = cleaned.replaceAll("\\u202B", "");
+	cleaned = cleaned.replaceAll("\\u202C", "");
 	// Convert Arabic-Indic digits
 	cleaned = cleaned.replaceAll("٠", "0");
 	cleaned = cleaned.replaceAll("١", "1");
@@ -283,7 +294,7 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "Message is empty after cleaning");
 		info "kwtsms_send: aborted, empty message";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 8: Check message length limits
@@ -292,7 +303,7 @@ try
 	// Client-side sms-counter.js handles accurate GSM-7 vs Unicode detection.
 	// Server-side we use the Unicode limit (472) as the strict check for Arabic,
 	// and 1071 for GSM-7. We detect Arabic by checking for Arabic Unicode block.
-	has_arabic = (cleaned.replaceAll("[^\\x{0600}-\\x{06FF}\\x{0750}-\\x{077F}\\x{08A0}-\\x{08FF}\\x{FB50}-\\x{FDFF}\\x{FE70}-\\x{FEFF}]", "").length() > 0);
+	has_arabic = (cleaned.replaceAll("[^\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]", "").length() > 0);
 	if(has_arabic)
 	{
 		if(cleaned.length() > 472)
@@ -300,7 +311,7 @@ try
 			result.put("status", "ERROR");
 			result.put("error", "Message too long: " + cleaned.length() + " Arabic characters (max 472)");
 			info "kwtsms_send: aborted, message too long (arabic)";
-			return result;
+			return result.toString();
 		}
 	}
 	else
@@ -310,7 +321,7 @@ try
 			result.put("status", "ERROR");
 			result.put("error", "Message too long: " + cleaned.length() + " characters (max 1071)");
 			info "kwtsms_send: aborted, message too long (english)";
-			return result;
+			return result.toString();
 		}
 	}
 	// =========================================================
@@ -321,7 +332,7 @@ try
 		result.put("status", "ERROR");
 		result.put("error", "Insufficient balance. Current balance: " + current_balance);
 		info "kwtsms_send: aborted, insufficient balance";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 10: Determine sender ID
@@ -329,27 +340,27 @@ try
 	final_sender_id = sender_id;
 	if(final_sender_id == null || final_sender_id.trim() == "")
 	{
-		final_sender_id = zoho.crm.getOrgVariable("kwtsms_sender_id");
+		final_sender_id = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_sender_id");
 	}
 	if(final_sender_id == null || final_sender_id.trim() == "" || final_sender_id == "null")
 	{
 		result.put("status", "ERROR");
 		result.put("error", "No sender ID specified. Set a default in settings or pass one explicitly.");
 		info "kwtsms_send: aborted, no sender ID";
-		return result;
+		return result.toString();
 	}
 	final_sender_id = final_sender_id.trim();
 	// =========================================================
 	// Step 11: Read credentials
 	// =========================================================
-	api_username = zoho.crm.getOrgVariable("kwtsms_username");
-	api_password = zoho.crm.getOrgVariable("kwtsms_password");
+	api_username = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_username");
+	api_password = zoho.crm.getOrgVariable("kwtsmsforzohocrm__kwtsms_password");
 	if(api_username == null || api_username == "" || api_password == null || api_password == "")
 	{
 		result.put("status", "ERROR");
 		result.put("error", "No credentials configured. Please login first.");
 		info "kwtsms_send: aborted, no credentials";
-		return result;
+		return result.toString();
 	}
 	// =========================================================
 	// Step 12: Chunk into batches of 200
@@ -430,20 +441,26 @@ try
 				// ERR003: wrong credentials - set configured=false
 				if(error_code.contains("ERR003"))
 				{
-					zoho.crm.setOrgVariable("kwtsms_configured", "false");
+					kwt_set = Map();
+					kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_configured");
+					kwt_set.put("value", "false");
+					zoho.crm.invokeConnector("crm.set", kwt_set);
 					result.put("status", "ERROR");
 					result.put("error", "Authentication failed. Please re-login in Settings.");
 					info "kwtsms_send: ERR003 - credentials invalid, setting configured=false";
-					return result;
+					return result.toString();
 				}
 				// ERR010/ERR011: balance errors - update balance to 0
 				if(error_code.contains("ERR010") || error_code.contains("ERR011"))
 				{
-					zoho.crm.setOrgVariable("kwtsms_balance", "0");
+					kwt_set = Map();
+					kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_balance");
+					kwt_set.put("value", "0");
+					zoho.crm.invokeConnector("crm.set", kwt_set);
 					result.put("status", "ERROR");
 					result.put("error", "Insufficient balance");
 					info "kwtsms_send: " + error_code + " - balance set to 0";
-					return result;
+					return result.toString();
 				}
 				// ERR013: queue full - return with batch count
 				if(error_code.contains("ERR013"))
@@ -451,7 +468,7 @@ try
 					result.put("status", "ERROR");
 					result.put("error", "Send queue is full. Sent " + total_sent + " numbers before failure.");
 					info "kwtsms_send: ERR013 at batch, sent " + total_sent + " so far";
-					return result;
+					return result.toString();
 				}
 				// ERR028: duplicate SMS protection (opt-in per account, per-account window, 10 s default). Whole request rejected, nothing charged.
 				// 2026-10-22 15:37 +03: message corrected, the old text claimed a fixed 15 s wait.
@@ -460,7 +477,7 @@ try
 					result.put("status", "ERROR");
 					result.put("error", "Sent to the same number too soon. Please try again shortly.");
 					info "kwtsms_send: ERR028 - cooldown";
-					return result;
+					return result.toString();
 				}
 				batch_errors.add("Batch error: " + error_code);
 				info "kwtsms_send: batch error: " + error_code;
@@ -468,9 +485,10 @@ try
 			else
 			{
 				// Success: extract msg_id and balance-after
-				if(send_data.containKey("MSGID"))
+				// the API returns "msg-id", not "MSGID" (success screen showed an empty Message ID).
+				if(send_data.containKey("msg-id"))
 				{
-					last_msg_id = send_data.get("MSGID").toString();
+					last_msg_id = send_data.get("msg-id").toString();
 				}
 				if(send_data.containKey("balance-after"))
 				{
@@ -492,7 +510,10 @@ try
 	// =========================================================
 	// Step 14: Update balance from last successful response
 	// =========================================================
-	zoho.crm.setOrgVariable("kwtsms_balance", last_balance.toString());
+	kwt_set = Map();
+	kwt_set.put("apiname", "kwtsmsforzohocrm__kwtsms_balance");
+	kwt_set.put("value", last_balance.toString());
+	zoho.crm.invokeConnector("crm.set", kwt_set);
 	// =========================================================
 	// Step 15: Build final result
 	// =========================================================
@@ -534,4 +555,4 @@ catch(e)
 	result.put("error", "Send failed: " + e.toString());
 }
 
-return result;
+return result.toString();
