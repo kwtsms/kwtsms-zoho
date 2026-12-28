@@ -5,7 +5,6 @@
 
 # kwtSMS for Zoho CRM
 
-[![Zoho Marketplace](https://img.shields.io/badge/Zoho_Marketplace-kwtSMS-blue?logo=zoho)](https://marketplace.zoho.com/app/crm/kwtsms-for-zoho-crm)
 [![Version](https://img.shields.io/badge/version-1.0-green)](https://github.com/kwtsms/kwtsms-zoho/releases)
 [![Edition](https://img.shields.io/badge/Zoho_CRM-Professional%2B-orange)](https://www.zoho.com/crm/zohocrm-pricing.html)
 [![License](https://img.shields.io/badge/license-Proprietary-lightgrey)](LICENSE)
